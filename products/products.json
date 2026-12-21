@@ -1,0 +1,39 @@
+
+[
+  {
+    "id": "rissd-apps",
+    "name": "RISSD Apps",
+    "category": "Apps",
+    "description": "Useful applications designed for everyday digital needs.",
+    "status": "In Development",
+    "version": "0.1.0",
+    "details": "A collection of practical Android and web application projects from RISSD STUDIO."
+  },
+  {
+    "id": "rissd-games",
+    "name": "RISSD Games",
+    "category": "Games",
+    "description": "Creative gaming experiences and interactive projects.",
+    "status": "Coming Soon",
+    "version": "0.1.0",
+    "details": "A collection of original game development projects."
+  },
+  {
+    "id": "rissd-web",
+    "name": "RISSD Web",
+    "category": "Websites",
+    "description": "Modern websites and web-based applications.",
+    "status": "In Development",
+    "version": "0.1.0",
+    "details": "Web design and development projects built for modern browsers."
+  },
+  {
+    "id": "rissd-tools",
+    "name": "RISSD Tools",
+    "category": "Tools",
+    "description": "Simple and practical tools for digital productivity.",
+    "status": "Coming Soon",
+    "version": "0.1.0",
+    "details": "A collection of small tools designed to make digital tasks easier."
+  }
+]

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/data/*.db
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backup/
+.DS_Store

@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Secure RISSD STUDIO administration dashboard.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Dashboard | RISSD STUDIO</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+<header class="admin-header">
+    <a href="index.html" class="logo">RISSD<span>STUDIO</span></a>
+    <span class="admin-label">ADMIN PANEL</span>
+</header>
+
+<main class="admin-container">
+
+    <section class="login-panel" id="loginPanel">
+        <p class="tag">RESTRICTED ACCESS</p>
+        <h1>Admin <span>Login</span></h1>
+        <p class="admin-muted">Sign in to manage RISSD STUDIO.</p>
+
+        <form id="loginForm">
+            <label for="adminPassword">Admin Password</label>
+            <input type="password" id="adminPassword" required autocomplete="current-password">
+            <button class="admin-button" type="submit">Sign In</button>
+        </form>
+
+        <p id="loginError" class="admin-error" role="alert"></p>
+    </section>
+
+    <section id="dashboardPanel" hidden>
+        <div class="dashboard-heading">
+            <div>
+                <p class="tag">CONTROL CENTER</p>
+                <h1>Admin <span>Dashboard</span></h1>
+            </div>
+            <button id="logoutButton" class="logout-button" type="button">Logout</button>
+        </div>
+
+        <p id="dashboardStatus" class="admin-muted">Loading dashboard...</p>
+
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span>Total Products</span>
+                <strong id="totalProducts">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Contact Messages</span>
+                <strong id="totalMessages">0</strong>
+            </article>
+        </div>
+
+        <section class="admin-section">
+            <h2>Product Management</h2>
+
+            <form id="productForm">
+                <input type="hidden" id="productId">
+
+                <label for="productName">Product Name</label>
+                <input id="productName" maxlength="100" required>
+
+                <label for="productCategory">Category</label>
+                <select id="productCategory" required>
+                    <option value="Apps">Apps</option>
+                    <option value="Games">Games</option>
+                    <option value="Websites">Websites</option>
+                    <option value="Tools">Tools</option>
+                </select>
+
+                <label for="productDescription">Description</label>
+                <textarea id="productDescription" maxlength="500" required></textarea>
+
+                <label for="productStatus">Status</label>
+                <select id="productStatus" required>
+                    <option value="Coming Soon">Coming Soon</option>
+                    <option value="In Development">In Development</option>
+                    <option value="Available">Available</option>
+                </select>
+
+                <label for="productVersion">Version</label>
+                <input id="productVersion" value="0.1.0" maxlength="30" required>
+
+                <label for="productDetails">Details</label>
+                <textarea id="productDetails" maxlength="2000" required></textarea>
+
+                <label for="productFile">Product Download File</label>
+                <input
+                    type="file"
+                    id="productFile"
+                    accept=".apk,.zip,.pdf,.png,.jpg,.webp"
+                >
+                <p class="admin-muted">
+                    Maximum file size: 20 MB. Leave empty when updating without replacing the file.
+                </p>
+
+                <div class="form-actions">
+                    <button class="admin-button" type="submit" id="saveProductButton">
+                        Add Product
+                    </button>
+                    <button class="logout-button" type="button" id="cancelEditButton">
+                        Clear
+                    </button>
+                </div>
+            </form>
+
+            <p id="productMessage" class="admin-message" role="status"></p>
+            <div id="adminProductList" class="admin-list"></div>
+        </section>
+
+        <section class="admin-section">
+            <h2>Website Analytics</h2>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total Events</span>
+                    <strong id="analyticsEvents">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Total Downloads</span>
+                    <strong id="analyticsDownloads">0</strong>
+                </article>
+            </div>
+
+            <h3>Popular Pages</h3>
+            <div id="analyticsPages" class="admin-list"></div>
+
+            <button
+                type="button"
+                id="refreshAnalyticsButton"
+                class="logout-button"
+            >
+                Refresh Analytics
+            </button>
+        </section>
+
+        <section class="admin-section">
+            <h2>Contact Messages</h2>
+            <button id="refreshMessagesButton" class="logout-button" type="button">
+                Refresh Messages
+            </button>
+            <div id="adminMessages" class="admin-list"></div>
+        </section>
+    </section>
+</main>
+
+<script src="admin.js"></script>
+</body>
+</html>
