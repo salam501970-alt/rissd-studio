@@ -47,12 +47,39 @@ if not SECRET_KEY or not ADMIN_PASSWORD_HASH:
 app = Flask(__name__)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = (
-    os.environ.get("COOKIE_SECURE") == "1"
-)
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 app.config["PERMANENT_SESSION_LIFETIME"] = 1800
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
+
+from urllib.parse import urlparse
+
+ALLOWED_FRONTEND_ORIGIN = "https://6b28b787f098ea714da9723e--rissd-studio.netlify.app"
+
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get("Origin", "")
+
+    allowed = origin == ALLOWED_FRONTEND_ORIGIN
+
+    if origin == "https://rissd-studio.netlify.app":
+        allowed = True
+
+    hostname = urlparse(origin).hostname or ""
+
+    if hostname.endswith("--rissd-studio.netlify.app"):
+        allowed = True
+
+    if allowed:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-CSRF-Token"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+        response.headers["Access-Control-Max-Age"] = "600"
+        response.headers.add("Vary", "Origin")
+
+    return response
+
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -1,3 +1,5 @@
+const API_BASE = "https://rissd-studio-api.onrender.com";
+
 
 const productGrid = document.getElementById("productGrid");
 const productSearch = document.getElementById("productSearch");
@@ -61,7 +63,7 @@ function renderProducts() {
             download.className = "download-btn";
             download.textContent = "Download";
             download.href =
-                `/api/products/${encodeURIComponent(product.id)}/download`;
+                `${API_BASE}/api/products/${encodeURIComponent(product.id)}/download`;
 
             card.appendChild(download);
         }
@@ -114,7 +116,7 @@ document.getElementById("closeDetail").addEventListener("click", () => {
 
 async function loadProducts() {
     try {
-        const response = await fetch("/api/products");
+        const response = await fetch(`${API_BASE}/api/products`);
 
         if (!response.ok) {
             throw new Error("Could not load products.");

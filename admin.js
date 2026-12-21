@@ -1,3 +1,5 @@
+const API_BASE = "https://rissd-studio-api.onrender.com";
+
 
 const loginPanel = document.getElementById("loginPanel");
 const dashboardPanel = document.getElementById("dashboardPanel");
@@ -25,10 +27,10 @@ async function api(url, options = {}) {
         headers["X-CSRF-Token"] = csrfToken;
     }
 
-    const response = await fetch(url, {
+    const response = await fetch(`${API_BASE}${url}`, {
         ...options,
         headers,
-        credentials: "same-origin"
+        credentials: "include"
     });
 
     const data = await response.json().catch(() => ({}));
