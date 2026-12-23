@@ -27,6 +27,10 @@ class PostgreSQLCursor:
         self.cursor.execute(sql.replace("?", "%s"), params)
         return self
 
+    @property
+    def rowcount(self):
+        return self.cursor.rowcount
+
     def _row(self, values):
         if values is None:
             return None
