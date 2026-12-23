@@ -164,28 +164,14 @@ def get_file_record(product_id):
     with get_connection() as connection:
         row = connection.execute(
             """
-            SELECT product_id, filename, original_name,
-                   file_size, downloads, created_at
+            SELECT *
             FROM product_files
             WHERE product_id = ?
             """,
             (product_id,)
         ).fetchone()
 
-    if not row:
-        return None
-
-    if hasattr(row, "keys"):
-        return dict(row)
-
-    return {
-        "product_id": row[0],
-        "filename": row[1],
-        "original_name": row[2],
-        "file_size": row[3],
-        "downloads": row[4],
-        "created_at": row[5]
-    }
+    return dict(row) if row else None
 
 
 def delete_product_file(filename):
