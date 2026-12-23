@@ -98,6 +98,45 @@
                     Maximum file size: 20 MB. Leave empty when updating without replacing the file.
                 </p>
 
+                <div class="action-settings">
+    <h3>Product Action Buttons</h3>
+
+    <label>
+        <input type="checkbox" id="showDownload" checked>
+        Show Download
+    </label>
+
+    <label>
+        <input type="checkbox" id="showVisit">
+        Show Visit Website
+    </label>
+    <input
+        type="url"
+        id="visitUrl"
+        placeholder="https://example.com"
+    >
+
+    <label>
+        <input type="checkbox" id="showTry">
+        Show Try Tool
+    </label>
+    <input
+        type="url"
+        id="tryUrl"
+        placeholder="https://example.com/tool"
+    >
+
+    <label>
+        <input type="checkbox" id="showPlay">
+        Show Play Game
+    </label>
+    <input
+        type="url"
+        id="playUrl"
+        placeholder="https://example.com/game"
+    >
+</div>
+
                 <div class="form-actions">
                     <button class="admin-button" type="submit" id="saveProductButton">
                         Add Product

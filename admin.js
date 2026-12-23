@@ -179,6 +179,23 @@ function editProduct(productId) {
     document.getElementById("productStatus").value = product.status;
     document.getElementById("productVersion").value = product.version;
     document.getElementById("productDetails").value = product.details;
+
+    const actions = product.actions || {};
+    document.getElementById("showDownload").checked =
+        actions.download !== false;
+    document.getElementById("showVisit").checked =
+        Boolean(actions.visit?.enabled);
+    document.getElementById("visitUrl").value =
+        actions.visit?.url || "";
+    document.getElementById("showTry").checked =
+        Boolean(actions.try?.enabled);
+    document.getElementById("tryUrl").value =
+        actions.try?.url || "";
+    document.getElementById("showPlay").checked =
+        Boolean(actions.play?.enabled);
+    document.getElementById("playUrl").value =
+        actions.play?.url || "";
+
     document.getElementById("productFile").value = "";
 
     document.getElementById("saveProductButton").textContent = "Update Product";
@@ -219,7 +236,22 @@ document.getElementById("productForm").addEventListener(
             description: document.getElementById("productDescription").value.trim(),
             status: document.getElementById("productStatus").value,
             version: document.getElementById("productVersion").value.trim(),
-            details: document.getElementById("productDetails").value.trim()
+            details: document.getElementById("productDetails").value.trim(),
+            actions: {
+                download: document.getElementById("showDownload").checked,
+                visit: {
+                    enabled: document.getElementById("showVisit").checked,
+                    url: document.getElementById("visitUrl").value.trim()
+                },
+                try: {
+                    enabled: document.getElementById("showTry").checked,
+                    url: document.getElementById("tryUrl").value.trim()
+                },
+                play: {
+                    enabled: document.getElementById("showPlay").checked,
+                    url: document.getElementById("playUrl").value.trim()
+                }
+            }
         };
 
         const fileInput = document.getElementById("productFile");

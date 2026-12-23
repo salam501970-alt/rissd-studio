@@ -27,6 +27,16 @@ def initialize_database():
             )
         """)
 
+        columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(products)").fetchall()
+        }
+
+        if "actions" not in columns:
+            connection.execute(
+                "ALTER TABLE products ADD COLUMN actions TEXT NOT NULL DEFAULT '{}'"
+            )
+
         connection.execute("""
             CREATE TABLE IF NOT EXISTS messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,

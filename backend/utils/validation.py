@@ -1,5 +1,6 @@
 
 import re
+from urllib.parse import urlparse
 
 CATEGORIES = {"Apps", "Games", "Websites", "Tools"}
 STATUSES = {"Coming Soon", "In Development", "Available"}
@@ -39,6 +40,32 @@ def validate_product(data):
     for field, maximum in limits.items():
         if len(data[field]) > maximum:
             return f"{field} is too long."
+
+    actions = data.get("actions", {})
+    if not isinstance(actions, dict):
+        return "Actions must be an object."
+
+    if "download" in actions and not isinstance(actions["download"], bool):
+        return "Download setting must be true or false."
+
+    for key in ("visit", "try", "play"):
+        action = actions.get(key, {})
+        if not isinstance(action, dict):
+            return f"{key} settings must be an object."
+
+        enabled = action.get("enabled", False)
+        url = action.get("url", "")
+
+        if not isinstance(enabled, bool) or not isinstance(url, str):
+            return f"Invalid {key} settings."
+
+        if len(url) > 2048:
+            return f"{key} URL is too long."
+
+        if enabled:
+            parsed = urlparse(url)
+            if parsed.scheme != "https" or not parsed.netloc:
+                return f"{key} URL must be a valid HTTPS link."
 
     return None
 

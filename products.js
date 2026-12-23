@@ -58,7 +58,38 @@ function renderProducts() {
 
         card.append(category, name, description, status, button);
 
-        if (product.status === "Available" && product.has_file) {
+        const actions = product.actions || {};
+
+        function addExternalAction(key, label, className) {
+            const action = actions[key];
+
+            if (!action || action.enabled !== true || !action.url) {
+                return;
+            }
+
+            try {
+                const url = new URL(action.url);
+
+                if (url.protocol !== "https:") return;
+
+                const link = document.createElement("a");
+                link.className = className;
+                link.textContent = label;
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                card.appendChild(link);
+            } catch {
+                return;
+            }
+        }
+
+        if (
+            product.status === "Available" &&
+            product.has_file &&
+            actions.download !== false
+        ) {
             const download = document.createElement("a");
             download.className = "download-btn";
             download.textContent = "Download";
@@ -67,6 +98,10 @@ function renderProducts() {
 
             card.appendChild(download);
         }
+
+        addExternalAction("visit", "Visit", "visit-btn");
+        addExternalAction("try", "Try", "try-btn");
+        addExternalAction("play", "Play Game", "play-btn");
 
         productGrid.appendChild(card);
     });
