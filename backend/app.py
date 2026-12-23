@@ -96,6 +96,8 @@ initialize_database()
 
 
 def initialize_phase5_database():
+    if os.getenv('DATABASE_URL'):
+        return
     with get_connection() as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS product_files (
