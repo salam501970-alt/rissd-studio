@@ -1,5 +1,6 @@
 
 import os
+import io
 import re
 import secrets
 from functools import wraps
@@ -191,7 +192,7 @@ def delete_product_file(filename):
     if not isinstance(filename, str):
         return
 
-    if not re.fullmatch(r"[a-f0-9]{32}\.[a-z0-9]+", filename):
+    if not re.fullmatch(r"[a-f0-9]{32}[.][a-z0-9]+", filename):
         return
 
     file_path = UPLOAD_DIR / filename
@@ -534,10 +535,7 @@ def upload_product_file(product_id):
     product = get_product(product_id)
 
     if not product:
-        return jsonify({
-            "success": False,
-            "error": "Product not found."
-        }), 404
+        return jsonify({"success": False, "error": "Product not found."}), 404
 
     uploaded_file = (
         request.files.get("file")
@@ -545,73 +543,82 @@ def upload_product_file(product_id):
     )
 
     if not uploaded_file or not uploaded_file.filename:
-        return jsonify({
-            "success": False,
-            "error": "Choose a file to upload."
-        }), 400
+        return jsonify({"success": False, "error": "Choose a file to upload."}), 400
 
     original_name = secure_filename(uploaded_file.filename)
 
     if not original_name:
-        return jsonify({
-            "success": False,
-            "error": "Invalid filename."
-        }), 400
+        return jsonify({"success": False, "error": "Invalid filename."}), 400
 
     extension = Path(original_name).suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
-        return jsonify({
-            "success": False,
-            "error": "This file type is not allowed."
-        }), 400
+        return jsonify({"success": False, "error": "This file type is not allowed."}), 400
 
-    old_record = get_file_record(product_id)
+    file_bytes = uploaded_file.read(20 * 1024 * 1024 + 1)
+    file_size = len(file_bytes)
 
-    random_filename = secrets.token_hex(16) + extension
-    destination = UPLOAD_DIR / random_filename
-
-    uploaded_file.save(destination)
-    file_size = destination.stat().st_size
+    if file_size == 0:
+        return jsonify({"success": False, "error": "The selected file is empty."}), 400
 
     if file_size > 20 * 1024 * 1024:
-        destination.unlink(missing_ok=True)
-
         return jsonify({
             "success": False,
             "error": "File is too large. Maximum size is 20 MB."
         }), 413
 
+    old_record = get_file_record(product_id)
+    random_filename = secrets.token_hex(16) + extension
+    use_postgres = bool(os.getenv("DATABASE_URL"))
+    destination = UPLOAD_DIR / random_filename
+
     try:
         with get_connection() as connection:
-            connection.execute(
-                """
-                INSERT INTO product_files (
-                    product_id,
-                    filename,
-                    original_name,
-                    file_size,
-                    downloads
+            if use_postgres:
+                connection.execute(
+                    """
+                    INSERT INTO product_files (
+                        product_id, filename, original_name,
+                        file_size, downloads, file_data
+                    )
+                    VALUES (?, ?, ?, ?, 0, ?)
+                    ON CONFLICT(product_id)
+                    DO UPDATE SET
+                        filename = excluded.filename,
+                        original_name = excluded.original_name,
+                        file_size = excluded.file_size,
+                        downloads = 0,
+                        file_data = excluded.file_data,
+                        created_at = CURRENT_TIMESTAMP
+                    """,
+                    (
+                        product_id, random_filename, original_name,
+                        file_size, file_bytes
+                    )
                 )
-                VALUES (?, ?, ?, ?, 0)
-                ON CONFLICT(product_id)
-                DO UPDATE SET
-                    filename = excluded.filename,
-                    original_name = excluded.original_name,
-                    file_size = excluded.file_size,
-                    downloads = 0,
-                    created_at = CURRENT_TIMESTAMP
-                """,
-                (
-                    product_id,
-                    random_filename,
-                    original_name,
-                    file_size
+            else:
+                destination.write_bytes(file_bytes)
+                connection.execute(
+                    """
+                    INSERT INTO product_files (
+                        product_id, filename, original_name,
+                        file_size, downloads
+                    )
+                    VALUES (?, ?, ?, ?, 0)
+                    ON CONFLICT(product_id)
+                    DO UPDATE SET
+                        filename = excluded.filename,
+                        original_name = excluded.original_name,
+                        file_size = excluded.file_size,
+                        downloads = 0,
+                        created_at = CURRENT_TIMESTAMP
+                    """,
+                    (product_id, random_filename, original_name, file_size)
                 )
-            )
             connection.commit()
     except Exception:
-        destination.unlink(missing_ok=True)
+        if destination.exists():
+            destination.unlink()
         raise
 
     if old_record:
@@ -632,10 +639,7 @@ def download_product_file(product_id):
     product = get_product(product_id)
 
     if not product:
-        return jsonify({
-            "success": False,
-            "error": "Product not found."
-        }), 404
+        return jsonify({"success": False, "error": "Product not found."}), 404
 
     if product.get("status") != "Available":
         return jsonify({
@@ -653,19 +657,23 @@ def download_product_file(product_id):
 
     filename = file_data["filename"]
 
-    if not re.fullmatch(r"[a-f0-9]{32}\.[a-z0-9]+", filename):
-        return jsonify({
-            "success": False,
-            "error": "Invalid stored file."
-        }), 404
+    if not re.fullmatch(r"[a-f0-9]{32}[.][a-z0-9]+", filename):
+        return jsonify({"success": False, "error": "Invalid stored file."}), 404
 
-    file_path = UPLOAD_DIR / filename
+    stored_bytes = file_data.get("file_data")
 
-    if not file_path.is_file():
-        return jsonify({
-            "success": False,
-            "error": "Download file not found."
-        }), 404
+    if stored_bytes is not None:
+        download_source = io.BytesIO(bytes(stored_bytes))
+    else:
+        file_path = UPLOAD_DIR / filename
+
+        if not file_path.is_file():
+            return jsonify({
+                "success": False,
+                "error": "Download file not found."
+            }), 404
+
+        download_source = file_path
 
     with get_connection() as connection:
         connection.execute(
@@ -679,7 +687,7 @@ def download_product_file(product_id):
         connection.commit()
 
     return send_file(
-        file_path,
+        download_source,
         as_attachment=True,
         download_name=file_data["original_name"]
     )
