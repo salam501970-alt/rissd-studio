@@ -297,3 +297,69 @@ footer p {
         padding: 65px 6%;
     }
 }
+
+.submit-project {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.submit-project h2 {
+    font-size: clamp(28px, 5vw, 42px);
+    margin-bottom: 16px;
+}
+
+.submit-project .section-text {
+    max-width: 650px;
+    margin: 0 auto 35px;
+    line-height: 1.7;
+    color: #aab8cf;
+}
+
+.submit-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+    max-width: 800px;
+    margin: 0 auto 30px;
+    text-align: left;
+}
+
+.submit-card {
+    padding: 28px;
+    background: linear-gradient(145deg, #111d35, #0a1224);
+    border: 1px solid rgba(0, 153, 255, 0.35);
+    border-radius: 16px;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.submit-card:hover {
+    transform: translateY(-5px);
+    border-color: #168cff;
+}
+
+.submit-card h3 {
+    color: #42a5ff;
+    margin-bottom: 12px;
+}
+
+.submit-card p {
+    color: #b5c3d9;
+    line-height: 1.7;
+}
+
+.submit-project .small-note {
+    margin-top: 20px;
+    color: #8999b2;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .submit-project {
+        padding: 55px 16px;
+    }
+
+    .submit-options {
+        grid-template-columns: 1fr;
+    }
+}
+
