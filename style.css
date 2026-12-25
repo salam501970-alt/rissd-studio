@@ -363,3 +363,64 @@ footer p {
     }
 }
 
+
+.project-price {
+    color: #38a5ff !important;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.submission-instructions {
+    max-width: 800px;
+    margin: 0 auto 28px;
+    padding: 20px 24px;
+    text-align: left;
+    background: rgba(12, 27, 50, 0.8);
+    border: 1px solid rgba(0, 153, 255, 0.25);
+    border-radius: 14px;
+}
+
+.submission-instructions p {
+    color: #b5c3d9;
+    line-height: 1.8;
+    margin: 8px 0;
+}
+
+.submission-instructions strong {
+    color: #42a5ff;
+}
+
+.submit-project .btn {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .submit-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .submit-card {
+        padding: 16px 8px;
+        text-align: center;
+        border-radius: 12px;
+    }
+
+    .submit-card h3 {
+        font-size: 14px;
+    }
+
+    .submit-card .project-price {
+        font-size: 25px;
+    }
+
+    .submit-card p {
+        font-size: 11px;
+    }
+
+    .submission-instructions {
+        padding: 15px;
+    }
+}
