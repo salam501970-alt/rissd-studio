@@ -63,7 +63,10 @@ def add_cors_headers(response):
 
     allowed = origin == ALLOWED_FRONTEND_ORIGIN
 
-    if origin == "https://rissd-studio.netlify.app":
+    if origin in (
+        "https://rissd-studio.netlify.app",
+        "https://r-studioo.netlify.app"
+    ):
         allowed = True
 
     hostname = urlparse(origin).hostname or ""
